@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beauty Waste Footprint Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        body.embedded {
+            background: transparent;
+            padding: 0;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        body.embedded .container {
+            box-shadow: none;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+
+        h1 {
+            color: #2d3748;
+            font-size: 2em;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #718096;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #2d3748;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .slider-container {
+            flex: 2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 5px;
+            background: #e2e8f0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #764ba2;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+
+        .slider-value {
+            min-width: 35px;
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+            border-radius: 15px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            margin-bottom: 20px;
+        }
+
+        .result-label {
+            color: #718096;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            color: #2d3748;
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        .result-value.highlight {
+            color: #e53e3e;
+        }
+
+        .comparison {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .comparison-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .comparison-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .comparison-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+
+        .comparison-text {
+            color: #4a5568;
+            line-height: 1.5;
+        }
+
+        .info-box {
+            background: #fef5e7;
+            border-left: 4px solid #f39c12;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box p {
+            color: #856404;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .info-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        .embed-code {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 10px;
+            border: 2px dashed #cbd5e0;
+        }
+
+        .embed-code h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .code-box {
+            background: #2d3748;
+            color: #a0aec0;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            overflow-x: auto;
+            margin-bottom: 10px;
+        }
+
+        .copy-btn {
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #764ba2;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .input-wrapper {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .slider-container {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💄 Beauty Waste Footprint Calculator</h1>
+        <p class="subtitle">Calculate the environmental impact of your beauty routine</p>
+
+        <div class="input-group">
+            <label>Lipsticks & Glosses (per month)</label>
+            <div class="input-wrapper">
+                <input type="number" id="lipstick-num" min="0" max="20" value="2">
+                <div class="slider-container">
+                    <input type="range" id="lipstick" min="0" max="20" value="2">
+                    <span class="slider-value" id="lipstick-val">2</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Foundations & Concealers (per month)</label>
+            <div class="input-wrapper">
+                <input type="number" id="foundation-num" min="0" max="15" value="1">
+                <div class="slider-container">
+                    <input type="range" id="foundation" min="0" max="15" value="1">
+                    <span class="slider-value" id="foundation-val">1</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Eyeshadow Palettes (per month)</label>
+            <div class="input-wrapper">
+                <input type="number" id="eyeshadow-num" min="0" max="10" value="1">
+                <div class="slider-container">
+                    <input type="range" id="eyeshadow" min="0" max="10" value="1">
+                    <span class="slider-value" id="eyeshadow-val">1</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Skincare Products (per month)</label>
+            <div class="input-wrapper">
+                <input type="number" id="skincare-num" min="0" max="20" value="3">
+                <div class="slider-container">
+                    <input type="range" id="skincare" min="0" max="20" value="3">
+                    <span class="slider-value" id="skincare-val">3</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Other Products (blush, bronzer, etc. per month)</label>
+            <div class="input-wrapper">
+                <input type="number" id="other-num" min="0" max="15" value="2">
+                <div class="slider-container">
+                    <input type="range" id="other" min="0" max="15" value="2">
+                    <span class="slider-value" id="other-val">2</span>
+                </div>
+            </div>
+        </div>
+
+        <button class="calculate-btn" onclick="calculate()">Calculate My Impact</button>
+
+        <div class="results" id="results">
+            <div class="result-item">
+                <div class="result-label">Products Purchased Annually</div>
+                <div class="result-value" id="annual-products">0</div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">Estimated Annual Waste</div>
+                <div class="result-value highlight">
+                    <span id="waste-lbs">0</span> lbs (<span id="waste-kg">0</span> kg)
+                </div>
+            </div>
+
+            <div class="comparison">
+                <div class="comparison-item">
+                    <span class="comparison-icon">🗑️</span>
+                    <span class="comparison-text" id="comparison1"></span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-icon">♻️</span>
+                    <span class="comparison-text" id="comparison2"></span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-icon">🌍</span>
+                    <span class="comparison-text" id="comparison3"></span>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <p><strong>Did you know?</strong> The beauty industry produces 120 billion units of packaging annually, most using virgin plastics that take hundreds of years to decompose.</p>
+                <p>Standard pump dispensers can retain up to 26.65% of product as unusable residue—enough for 13 additional uses that end up in landfills.</p>
+            </div>
+        </div>
+
+        <div class="embed-code">
+            <h3>📋 Embed This Calculator</h3>
+            <p style="color: #718096; font-size: 0.9em; margin-bottom: 10px;">Copy and paste this code into your article:</p>
+            <div class="code-box" id="embedCode">&lt;iframe src="[YOUR_URL_HERE]?embed=true" width="100%" height="900" frameborder="0"&gt;&lt;/iframe&gt;</div>
+            <button class="copy-btn" onclick="copyEmbed()">Copy Code</button>
+        </div>
+    </div>
+
+    <script>
+        // Check if embedded
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('embed') === 'true') {
+            document.body.classList.add('embedded');
+            document.querySelector('.embed-code').style.display = 'none';
+        }
+
+        // Sync sliders with number inputs
+        const inputs = ['lipstick', 'foundation', 'eyeshadow', 'skincare', 'other'];
+        
+        inputs.forEach(id => {
+            const slider = document.getElementById(id);
+            const numInput = document.getElementById(id + '-num');
+            const valueDisplay = document.getElementById(id + '-val');
+            
+            slider.addEventListener('input', (e) => {
+                const val = e.target.value;
+                numInput.value = val;
+                valueDisplay.textContent = val;
+            });
+            
+            numInput.addEventListener('input', (e) => {
+                let val = parseInt(e.target.value) || 0;
+                const max = parseInt(slider.max);
+                if (val > max) val = max;
+                if (val < 0) val = 0;
+                slider.value = val;
+                valueDisplay.textContent = val;
+            });
+        });
+
+        function calculate() {
+            // Get values
+            const lipstick = parseInt(document.getElementById('lipstick').value);
+            const foundation = parseInt(document.getElementById('foundation').value);
+            const eyeshadow = parseInt(document.getElementById('eyeshadow').value);
+            const skincare = parseInt(document.getElementById('skincare').value);
+            const other = parseInt(document.getElementById('other').value);
+
+            // Calculate monthly and annual totals
+            const monthlyProducts = lipstick + foundation + eyeshadow + skincare + other;
+            const annualProducts = monthlyProducts * 12;
+
+            // Average weight per product with packaging (in ounces): 
+            // Lipstick: 2oz, Foundation: 4oz, Eyeshadow palette: 8oz, Skincare: 5oz, Other: 3oz
+            const monthlyWeight = (lipstick * 2) + (foundation * 4) + (eyeshadow * 8) + (skincare * 5) + (other * 3);
+            const annualWeightOz = monthlyWeight * 12;
+            const annualWeightLbs = (annualWeightOz / 16).toFixed(1);
+            const annualWeightKg = (annualWeightLbs * 0.453592).toFixed(1);
+
+            // Update results
+            document.getElementById('annual-products').textContent = annualProducts;
+            document.getElementById('waste-lbs').textContent = annualWeightLbs;
+            document.getElementById('waste-kg').textContent = annualWeightKg;
+
+            // Comparisons
+            const bottlesEquivalent = Math.round(annualWeightLbs / 0.5); // plastic bottle = ~0.5 lbs
+            const daysToDecompose = Math.round(annualWeightLbs * 200); // rough estimate
+            const trees = (annualWeightLbs * 0.01).toFixed(1); // carbon offset needed
+
+            document.getElementById('comparison1').textContent = 
+                `Your annual beauty waste equals approximately ${bottlesEquivalent} plastic water bottles.`;
+            
+            document.getElementById('comparison2').textContent = 
+                `Only 9% of cosmetic packaging is recycled. That means ${(annualWeightLbs * 0.91).toFixed(1)} lbs will sit in landfills.`;
+            
+            document.getElementById('comparison3').textContent = 
+                `Your beauty routine generates waste that will take ${daysToDecompose.toLocaleString()} days to decompose.`;
+
+            // Show results with animation
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.remove('show');
+            setTimeout(() => {
+                resultsDiv.classList.add('show');
+                resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function copyEmbed() {
+            const code = document.getElementById('embedCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        // Calculate on load with default values
+        window.addEventListener('load', () => {
+            calculate();
+        });
+    </script>
+</body>
+</html>
